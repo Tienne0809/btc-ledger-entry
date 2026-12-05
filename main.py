@@ -72,6 +72,9 @@ class Bot:
                 e += value(self.qty[a], self.latest[a])
         return e
 
+    def _equity_pct(self, pct):
+        return self.equity() * pct // 100
+
     def _pending_for(self, asset):
         return [x for x in self.pending if x[0] == asset]
 
@@ -99,7 +102,7 @@ class Bot:
                 self.pending.remove(x)
 
     def _buy(self, asset, pct):
-        want = self.equity() * pct // 100
+        want = self._equity_pct(pct)
         waiting = sum(x[2] for x in self.pending if x[1] == "buy")
         if want > self.btc - waiting:  # the replay would reject: insufficient_btc
             return HOLD
@@ -107,7 +110,7 @@ class Bot:
         return '{"action":"buy","pct":%d}\n' % pct
 
     def _sell(self, asset, pct=100):
-        want = self.equity() * pct // 100
+        want = self._equity_pct(pct)
         selling = sum(x[2] for x in self.pending
                       if x[1] == "sell" and x[0] == asset)
         left = self.qty[asset] - selling
